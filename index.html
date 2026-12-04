@@ -311,8 +311,8 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
 {
 const CONFIG = {
   // Paste your Supabase project URL and anon (public) key here to collect sign-ups on the public site.
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://zhrnsueevqliufgxwucu.supabase.co',
+  supabaseAnonKey: 'sb_publishable_rYnfTKOTGnoof7-McTEhhg_jQJPj-S-',
   table: 'selah_signups'
 };
 const DOWNLOAD = 'https://github.com/godwinsihu-lab/selah-releases/releases/latest/download/Selah-Setup-win-x64.exe';
@@ -371,7 +371,7 @@ async function save(kind, rec) {
   if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) {
     const r = await fetch(CONFIG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + CONFIG.table, {
       method: 'POST',
-      headers: { apikey: CONFIG.supabaseAnonKey, Authorization: 'Bearer ' + CONFIG.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      headers: Object.assign({ apikey: CONFIG.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, /^eyJ/.test(CONFIG.supabaseAnonKey) ? { Authorization: 'Bearer ' + CONFIG.supabaseAnonKey } : {}),
       body: JSON.stringify({ kind, name: row.name, organization: row.organization, email: row.email, notify: !!row.notify, interest: row.interest || null, attendance: row.attendance || null, locations: row.locations || null, source: row.source })
     });
     if (!r.ok) throw new Error('save ' + r.status);
