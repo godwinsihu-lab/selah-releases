@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selah for Windows</title>
+<meta name="description" content="Selah is free worship presentation software for Windows: songs, Bibles in 14 languages, lower thirds, announcements and a phone remote. By Chuks Lab.">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>try{var t=localStorage.getItem('selah-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<meta name="theme-color" content="#0b0d12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a calm, confident product launch for church media teams
+   IDEA the page behaves like Selah's own projector output: a dark sanctuary screen
+   PICTURE a live stage slide (hymn, lower third, scrolling announcement) with the phone remote beside it
+   COLOUR Selah's night ground #0b0d12, ink #e9edf5, brand blue #6aa6ff, violet #a77bff, pink #ff8fb1 in the mark only
+   TYPE Montserrat (the app's own face) + Inter
+   LAYOUT laptop: copy and sign-up left, stage right, features as bands below; phone: title, stage, form */
+:root{color-scheme:dark;--bg:#0b0d12;--bg2:#0f1220;--panel:#12151d;--panel2:#171b25;--line:#262c3b;--hi:rgba(255,255,255,.06);--ink:#e9edf5;--muted:#99a2b5;--ph:#6b7488;--blue:#6aa6ff;--blue2:#3d7ef0;--link:#6aa6ff;--vio:#a77bff;--pink:#ff8fb1;--ok:#3ccf8e;--live:#ff4d5e;--err:#ff8a95;--glow:.55;--shadow:0 1px 0 var(--hi) inset,0 24px 48px -32px #000}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f8fc;--bg2:#eef1fa;--panel:#ffffff;--panel2:#f3f5fa;--line:#e2e6ef;--hi:rgba(255,255,255,.9);--ink:#0f1320;--muted:#566075;--ph:#9aa3b5;--link:#2f6be0;--ok:#16a06a;--err:#d02c3c;--glow:.35;--shadow:0 1px 2px rgba(16,24,40,.05),0 18px 40px -24px rgba(31,48,94,.28)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.btn{font-family:Montserrat,"Segoe UI",system-ui,sans-serif}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;font-weight:800}
+h3{font-size:18px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 14px}
+a{color:var(--link)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.lead{font-size:18px;color:var(--muted);max-width:56ch}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+.mark{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 210deg,var(--blue),var(--vio),var(--pink),var(--blue));display:grid;place-items:center;color:#fff;font:800 19px Montserrat,sans-serif;box-shadow:0 6px 18px -8px var(--vio)}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap;align-items:center}
+nav .links a{color:var(--muted);text-decoration:none;font-weight:500;font-size:15px}
+nav .links a:hover{color:var(--ink)}
+nav .links a.btn{color:#fff}
+.theme{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+.theme:hover{border-color:color-mix(in srgb,var(--blue) 50%,var(--line))}
+.theme:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:2px}
+.theme .sun{display:none}
+:root[data-theme=light] .theme .sun{display:block}
+:root[data-theme=light] .theme .moon{display:none}
+header.band{position:relative;overflow:hidden}
+header.band::before{content:"";position:absolute;inset:-20% -10% auto 30%;height:110%;background:radial-gradient(40% 45% at 60% 40%,color-mix(in srgb,var(--blue) 30%,transparent),transparent 70%),radial-gradient(35% 40% at 85% 25%,color-mix(in srgb,var(--pink) 22%,transparent),transparent 70%);opacity:var(--glow);pointer-events:none}
+header.band>.wrap{position:relative}
+.works{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:22px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg2)}
+.works .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 32px;width:100%}
+.works span{font-size:14px;color:var(--muted)}
+.works b{font:700 16px Montserrat,sans-serif;color:var(--ink);opacity:.75;letter-spacing:-.01em}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;border-radius:12px;border:0;background:linear-gradient(180deg,var(--blue),var(--blue2));color:#fff;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px -12px var(--blue2)}
+.btn:hover{filter:brightness(1.08)}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 55%);pointer-events:none}
+.btn.ghost::after{display:none}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:2px}
+.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--ink)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4vw,56px);align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,26px);box-shadow:var(--shadow)}
+form{display:grid;gap:12px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
+input,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 14px;width:100%}
+input::placeholder{color:var(--ph)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--muted)}
+.check input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.err{color:var(--err);font-size:14px;min-height:0;margin:0}
+.fine{font-size:13px;color:var(--muted);margin:0}
+.done{display:none}
+.card.ok form{display:none}
+.card.ok .done{display:grid;gap:14px}
+.tick{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);display:grid;place-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 22px;padding:0;list-style:none;color:var(--muted);font-size:15px}
+.facts li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.facts svg{color:var(--ok)}
+/* stage picture */
+.stage{position:relative;container-type:inline-size}
+.screen{container-type:inline-size;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#05060a;border:1px solid #2a3142;box-shadow:0 40px 80px -40px #000,0 0 0 8px #11141c}
+.bgfx{position:absolute;inset:-20%;background:radial-gradient(40% 50% at 25% 35%,#2a3f8f 0,transparent 70%),radial-gradient(35% 45% at 78% 30%,#5b2f86 0,transparent 70%),radial-gradient(45% 40% at 60% 85%,#7a2e55 0,transparent 70%),#070910;filter:saturate(1.1);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) scale(1.06)}}
+.lyric{position:absolute;inset:0 0 18% 0;display:grid;place-items:center;text-align:center;font:700 4.6cqw/1.28 Montserrat,sans-serif;color:#fff;text-shadow:0 .3cqw 1.4cqw rgba(0,0,0,.6);padding:0 8cqw}
+.lt{position:absolute;left:4cqw;bottom:12.5cqw;background:rgba(10,12,20,.78);border-left:.7cqw solid var(--blue);padding:1.4cqw 2.4cqw;border-radius:.6cqw}
+.lt b{display:block;font:700 2.6cqw/1.2 Montserrat,sans-serif;color:#fff}
+.lt span{display:block;font:500 1.8cqw/1.3 Inter,sans-serif;color:#c9d2e6}
+.crawl{position:absolute;left:0;right:0;bottom:0;height:7.4cqw;background:rgba(6,8,14,.86);border-top:.25cqw solid color-mix(in srgb,var(--blue) 70%,transparent);overflow:hidden;display:flex;align-items:center}
+.crawl p{margin:0;white-space:nowrap;font:600 2.4cqw Inter,sans-serif;color:#eef2fa;padding-left:100%;animation:crawl 22s linear infinite;animation-delay:-7s}
+@keyframes crawl{to{transform:translateX(-100%)}}
+.onair{position:absolute;top:2.2cqw;right:2.4cqw;font:700 1.6cqw Montserrat,sans-serif;color:#fff;background:var(--live);padding:.5cqw 1.2cqw;border-radius:.6cqw}
+.phone{position:absolute;right:-14px;top:calc(56.25cqw - 110px);width:min(21%,140px);aspect-ratio:9/17;background:#0e1118;border:1px solid #2e3548;border-radius:24px;padding:12px 10px;box-shadow:0 30px 50px -20px #000;display:flex;flex-direction:column;gap:8px}
+.phone .pt{font:700 12px Montserrat,sans-serif;color:#99a2b5;text-align:center}
+.phone .ps{flex:1;border-radius:10px;background:linear-gradient(160deg,#1b2a5c,#3a2156);display:grid;place-items:center;font:600 10px/1.3 Montserrat,sans-serif;color:#fff;text-align:center;padding:6px}
+.phone .pn{display:grid;grid-template-columns:1fr 1.4fr;gap:6px}
+.phone .pn i{display:grid;place-items:center;height:34px;border-radius:9px;background:#1a1f2c;font:700 11px Montserrat,sans-serif;font-style:normal;color:#99a2b5}
+.phone .pn i+i{background:var(--blue2);color:#fff}
+.caption{margin:14px 0 0;font-size:13px;color:var(--muted);max-width:calc(100% - 150px)}
+.order{margin-top:22px;max-width:calc(100% - 150px);padding:16px 18px}
+.order h3{font-size:15px;margin-bottom:10px}
+.order ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.order li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:9px;font-size:14px;color:var(--muted)}
+.order li b{font-weight:600;color:var(--ink)}
+.order li.on{background:color-mix(in srgb,var(--live) 12%,transparent);box-shadow:inset 3px 0 0 var(--live)}
+.order li span{white-space:nowrap;font-size:13px}
+.order li.on span{color:var(--live);font-weight:600}
+.order li.nx span{color:var(--link)}
+/* features */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:28px}
+.f{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);transition:transform .25s ease,border-color .25s ease}
+.f:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.f .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);margin-bottom:14px}
+.f p{color:var(--muted);margin:0;font-size:15px}
+.tag{display:inline-block;font:600 12px Inter,sans-serif;color:var(--warn,#ffb35c);background:rgba(255,179,92,.12);border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start}
+.steps b.n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font:700 15px Montserrat,sans-serif}
+.soon{position:relative;background:linear-gradient(180deg,var(--bg2),var(--bg));border-block:1px solid var(--line);overflow:hidden}
+.soon::before{content:"";position:absolute;inset:-30% -10% auto auto;width:60%;height:120%;background:radial-gradient(closest-side,color-mix(in srgb,var(--vio) 22%,transparent),transparent);opacity:var(--glow);pointer-events:none}
+.soon .wrap{position:relative}
+.eds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:22px 0}
+.ed{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel);box-shadow:var(--shadow)}
+.ed h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ed h3 small{font:600 13px Inter,sans-serif;color:var(--muted)}
+.ed p{margin:0;color:var(--muted);font-size:15px}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 22px}
+.list li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.list svg{flex:none;margin-top:4px;color:var(--vio)}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font:700 17px Montserrat,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--muted);font-size:22px;line-height:1}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+@media(max-width:900px){.hero,.split{grid-template-columns:minmax(0,1fr)}.stage{order:-1}}
+@media(max-width:600px){.caption{max-width:none}.order{display:none}.row2,.eds,.list{grid-template-columns:minmax(0,1fr)}nav .links a.hide{display:none}.phone{display:none}.stage{padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){.f{transition:none}.f:hover{transform:none}.bgfx,.crawl p{animation:none}.crawl p{padding-left:3cqw}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><span class="mark">S</span>Selah</a>
+  <div class="links">
+    <a class="hide" href="#features">Features</a>
+    <a class="hide" href="#coming">Reserve paid</a>
+    <a class="hide" href="#faq">FAQ</a>
+    <button class="theme" id="theme" type="button" aria-label="Switch to light mode" title="Light or dark mode">
+      <svg class="moon" width="18" height="18" viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5 5.8 5.8 0 1 0 13.5 9.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <svg class="sun" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>
+    </button>
+    <a class="btn sm" href="#get">Download free</a>
+  </div>
+</div></nav>
+
+<header class="band" id="top"><div class="wrap hero">
+  <div>
+    <h1>Worship presentation that keeps up with your service</h1>
+    <p class="lead">Selah puts songs, scripture, announcements and speaker titles on your church screens, and lets your team run it from a laptop or a phone. Free for Windows.</p>
+    <ul class="facts">
+      <li><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Free edition, no time limit</li>
+      <li><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Brings over your existing song library</li>
+      <li><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Works offline</li>
+    </ul>
+    <div class="card" id="get">
+      <form id="dl" novalidate>
+        <h3>Get the download link</h3>
+        <p class="fine" style="margin-top:-2px">Tell us who you are and the link appears right here.</p>
+        <label for="dl-name">Your name<input id="dl-name" name="name" autocomplete="name" required maxlength="120" placeholder="Grace Adeyemi"></label>
+        <label for="dl-org">Church or organization<input id="dl-org" name="organization" autocomplete="organization" required maxlength="160" placeholder="Grace Community Church"></label>
+        <label for="dl-email">Email<input id="dl-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="media@yourchurch.org"></label>
+        <label class="check" for="dl-notify"><input id="dl-notify" name="notify" type="checkbox" checked>Also keep me posted on the paid editions</label>
+        <div class="hp" aria-hidden="true"><label for="dl-web">Website<input id="dl-web" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="err" id="dl-err" role="alert"></p>
+        <button class="btn" type="submit" id="dl-btn">Show my download link</button>
+        <p class="fine">We use your details to send Selah news and nothing else.</p>
+      </form>
+      <div class="done" aria-live="polite">
+        <div class="tick"><svg width="22" height="22" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3 id="dl-hello">You're all set</h3>
+        <a class="btn" id="dl-link" href="https://github.com/godwinsihu-lab/selah-releases/releases/latest/download/Selah-Setup-win-x64.exe">
+          <svg width="18" height="18" viewBox="0 0 16 16"><path d="M8 2v8m0 0l-3.5-3.5M8 10l3.5-3.5M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download Selah for Windows</a>
+        <p class="fine">Windows 10 or 11, 64-bit. If Windows says "Windows protected your PC", click <b>More info</b>, then <b>Run anyway</b>. Selah keeps itself up to date after that.</p>
+        <p class="fine">Link didn't start? <a href="https://github.com/godwinsihu-lab/selah-releases/releases/latest">Open the releases page</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <figure class="stage" style="margin:0">
+    <div class="screen" aria-label="A Selah slide on the church screen: a hymn verse, a speaker title and a scrolling announcement">
+      <div class="bgfx"></div>
+      <span class="onair">LIVE</span>
+      <div class="lyric">Amazing grace! how sweet the sound<br>that saved a wretch like me!</div>
+      <div class="lt"><b>Evangelist Samuel Bello</b><span>Sermon · Grace that finds us</span></div>
+      <div class="crawl"><p>Youth fellowship meets Friday at 7 pm in the main hall · Thanksgiving service starts 10 am next Sunday · Choir rehearsal moved to Saturday</p></div>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="pt">Remote</div>
+      <div class="ps">Amazing Grace<br>Verse 1</div>
+      <div class="pn"><i>Back</i><i>Next</i></div>
+    </div>
+    <figcaption class="caption">What the congregation sees: a hymn, a speaker title and a scrolling announcement, all from one Selah screen. Names are examples.</figcaption>
+    <div class="card order" aria-label="Example service order in Selah">
+      <h3>Sunday service</h3>
+      <ol>
+        <li><b>Opening prayer</b><span>Done</span></li>
+        <li class="on"><b>Hymn 18 · Amazing Grace</b><span>Live</span></li>
+        <li class="nx"><b>Reading · John 3:16-18</b><span>Next</span></li>
+        <li><b>Sermon · Grace that finds us</b><span>Title</span></li>
+        <li><b>Announcements</b><span>Crawl</span></li>
+      </ol>
+    </div>
+  </figure>
+</div></header>
+
+<div class="works"><div class="wrap"><span>Brings your library over from</span><b>EasyWorship</b><b>ProPresenter</b><b>OpenLP</b><b>FreeShow</b></div></div>
+
+<section class="band" id="features"><div class="wrap">
+  <h2>Everything in the free edition</h2>
+  <p class="lead">Built with a working church media desk in mind, where the hymn changes, the preacher calls a scripture and the announcements still have to run.</p>
+  <div class="feat" id="feat"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap split">
+  <div>
+    <h2>Up and running before Sunday</h2>
+    <p class="lead">Moving from another program does not mean retyping your library.</p>
+    <ol class="steps">
+      <li><b class="n">1</b><div><h3>Install Selah</h3><p class="muted">One download. It updates itself when new versions come out.</p></div></li>
+      <li><b class="n">2</b><div><h3>Bring your songs</h3><p class="muted">Pick your EasyWorship, ProPresenter, OpenLP or FreeShow library. Filter by group, such as hymns or choruses, and choose exactly what comes over.</p></div></li>
+      <li><b class="n">3</b><div><h3>Connect the screens</h3><p class="muted">A step-by-step guide covers projectors, TVs and HDMI splitters, so the right picture lands on the right screen.</p></div></li>
+      <li><b class="n">4</b><div><h3>Build the service</h3><p class="muted">Line up songs, readings, titles and announcements. Preview the next slide while the current one is live.</p></div></li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>Made for how churches actually sing</h3>
+    <p class="muted">Every church orders its songs differently. Selah lets you set a church-wide pattern, such as the chorus after every verse, and still change the order for any single song.</p>
+    <p class="muted">It handles lined-out hymns, where a leader calls each line before the congregation sings it, and shows several Bible verses on one slide when the reading moves quickly.</p>
+    <p class="muted" style="margin:0">Switching from another program? Songs arrive sorted into their groups, and Selah asks you to check each one once so nothing reaches the screen out of order.</p>
+  </div>
+</div></section>
+
+<section class="band soon" id="coming"><div class="wrap split">
+  <div>
+    <h2>Reserve a paid edition now, pay nothing today</h2>
+    <p class="lead">The free edition stays free. The paid editions, coming soon, add tools for churches that stream, run several screens or serve more than one location. Reserve your place and you will hear launch pricing before anyone else.</p>
+    <div class="eds">
+      <div class="ed"><h3>Subscription <small>Every new feature</small></h3><p>New features as they ship, plus bug fixes, for as long as you subscribe.</p></div>
+      <div class="ed"><h3>One-time purchase <small>Yours to keep</small></h3><p>Pay once and keep the version you bought, with bug fixes for that version.</p></div>
+    </div>
+    <ul class="list" id="soon"></ul>
+    <p class="fine" style="margin-top:18px">No payment or card is taken to reserve. Pricing is announced at launch, and features may change before then.</p>
+  </div>
+  <div class="card" id="notify-card">
+    <form id="nt" novalidate>
+      <h3>Reserve your edition</h3>
+      <p class="fine" style="margin-top:-2px">Free to reserve. No card, no commitment.</p>
+      <label for="nt-name">Your name<input id="nt-name" name="name" autocomplete="name" required maxlength="120"></label>
+      <label for="nt-org">Church or organization<input id="nt-org" name="organization" autocomplete="organization" required maxlength="160"></label>
+      <label for="nt-email">Email<input id="nt-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      <label for="nt-plan">Edition
+        <select id="nt-plan" name="interest">
+          <option value="undecided">Not sure yet</option>
+          <option value="subscription">Subscription</option>
+          <option value="one-time">One-time purchase</option>
+        </select></label>
+      <div class="row2">
+        <label for="nt-size">Weekly attendance
+          <select id="nt-size" name="attendance">
+            <option value="">Choose</option><option>Under 100</option><option>100 to 300</option><option>300 to 1,000</option><option>Over 1,000</option>
+          </select></label>
+        <label for="nt-sites">Locations
+          <select id="nt-sites" name="locations">
+            <option value="">Choose</option><option>1</option><option>2 to 5</option><option>6 or more</option>
+          </select></label>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="nt-web">Website<input id="nt-web" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="err" id="nt-err" role="alert"></p>
+      <button class="btn" type="submit" id="nt-btn">Reserve my place</button>
+    </form>
+    <div class="done" aria-live="polite">
+      <div class="tick"><svg width="22" height="22" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h3>Your place is reserved</h3>
+      <p class="muted" style="margin:0">Nothing to pay. We'll email you launch pricing before the paid editions open. In the meantime, the free edition is <a href="#get">a click away</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap split">
+  <div>
+    <h2>Questions churches ask</h2>
+    <p class="lead">Still unsure? Install the free edition alongside your current program and try it on a weeknight.</p>
+  </div>
+  <div id="faqs"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span class="brand" style="font-size:16px"><span class="mark" style="width:26px;height:26px;font-size:14px;border-radius:8px">S</span>Selah by Chuks Lab</span>
+  <span>© 2026 Chuks Lab. Windows only for now.</span>
+</div></footer>
+
+<script>
+{
+const CONFIG = {
+  // Paste your Supabase project URL and anon (public) key here to collect sign-ups on the public site.
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+  table: 'selah_signups'
+};
+const DOWNLOAD = 'https://github.com/godwinsihu-lab/selah-releases/releases/latest/download/Selah-Setup-win-x64.exe';
+const I = {
+  songs:'<path d="M6 13V4l8-1.5V11" /><circle cx="4.5" cy="13" r="1.8"/><circle cx="12.5" cy="11" r="1.8"/>',
+  book:'<path d="M2.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5h4z"/>',
+  ear:'<path d="M4 6.5a4 4 0 1 1 8 0c0 2-2 2.5-2 4.5a2 2 0 0 1-4 .5"/><path d="M6.5 6.5a1.5 1.5 0 1 1 3 0"/>',
+  phone:'<rect x="4.5" y="1.5" width="7" height="13" rx="1.6"/><path d="M7 12.5h2"/>',
+  eye:'<path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
+  screens:'<rect x="1.5" y="3" width="6" height="4.5" rx=".8"/><rect x="8.5" y="3" width="6" height="4.5" rx=".8"/><path d="M8 13v-3M4.5 10h7M4.5 7.5V10M11.5 7.5V10"/>',
+  title:'<rect x="1.5" y="9" width="10" height="4" rx=".8"/><path d="M3.5 11h6"/><path d="M1.5 3.5h13"/>',
+  crawl:'<path d="M1.5 11.5h13M10 9l2.5 2.5L10 14"/><path d="M1.5 4.5h8"/>',
+  clock:'<circle cx="8" cy="8" r="6.2"/><path d="M8 4.5V8l2.5 1.5"/>',
+  share:'<circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="3.8" r="1.8"/><circle cx="12" cy="12.2" r="1.8"/><path d="M5.6 7.1l4.8-2.4M5.6 8.9l4.8 2.4"/>',
+  wifi:'<path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.6 5.6 0 0 1 7.4 0M8 12.5h.01"/><path d="M2 2l12 12"/>',
+  spark:'<path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.6 3.6l2 2M10.4 10.4l2 2M3.6 12.4l2-2M10.4 5.6l2-2"/>'
+};
+const icon = k => '<svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+I[k]+'</svg>';
+const FEATURES = [
+  ['songs','Your song library, brought over','Import from EasyWorship, ProPresenter, OpenLP and FreeShow. Filter by group, check each song once, and undo an import if you change your mind.'],
+  ['book','16 Bibles in 14 languages','Show translations side by side, put several verses on one slide, and jump to any reference as the preacher calls it.'],
+  ['ear','Follow along','Selah listens to the singing or reading and moves to the next slide, or just suggests it so the operator stays in control.','Pilot'],
+  ['phone','Phone remote and team chat','Advance slides from any phone on the church Wi-Fi and message the media desk without shouting across the room.'],
+  ['eye','Preview before it goes live','See the next slide in a preview pane that looks exactly like the screen, so nothing surprises the congregation.'],
+  ['screens','Multiple screens made simple','Projectors, TVs and HDMI splitters, with a guide that walks your team through connecting each one.'],
+  ['title','Speaker titles','A clean lower third with name, part of the service and topic. Recent titles are saved for next week.'],
+  ['crawl','Scrolling announcements','Run a ticker along the bottom of the screen during songs or before service, once or on repeat.'],
+  ['clock','Countdowns, backgrounds and motion','Countdown to service start, set still or moving backgrounds, and keep text readable on any of them.'],
+  ['share','Share between branches','Export songs and services to a file and import them at another campus, with every song checked on arrival.'],
+  ['wifi','Works without internet','Everything runs on your computer. A dropped connection never takes your slides down.'],
+  ['spark','Updates itself','New versions install quietly between services. You will see a button when one is ready.']
+];
+const SOON = ['Livestream output with clean overlays','NDI output to your video switcher','Different content on each screen','Cloud sync across computers','Licensed modern Bible translations','AI help turning sermon notes into slides','Multi-branch management from one place','No Selah watermark','Priority support'];
+const FAQ = [
+  ['Is the free edition really free?','Yes. Download it, use it every Sunday, no card and no trial clock. Paid editions will add new features on top.'],
+  ['What does reserving a paid edition mean?','You tell us which edition interests you and we email you launch pricing first. No payment is taken and you are not committed to buy.'],
+  ['Does it run on Mac?','Not yet. Selah is Windows only for now (Windows 10 or 11, 64-bit).'],
+  ['Will my songs come over correctly from my current program?','Selah reads EasyWorship, ProPresenter, OpenLP and FreeShow libraries directly, then asks you to check each imported song once, so verse and chorus order match how your church sings it.'],
+  ['Do we need internet during service?','No. Songs, Bibles and backgrounds live on your computer. The phone remote only needs the church Wi-Fi.'],
+  ['Why does Windows show a warning when I install?','Selah is not code-signed yet, so Windows SmartScreen asks first. Click More info, then Run anyway.'],
+  ['Who makes Selah?','Chuks Lab, an independent software studio.']
+];
+const themeBtn = document.getElementById('theme');
+const setTheme = t => { document.documentElement.dataset.theme = t; themeBtn.setAttribute('aria-label', t === 'light' ? 'Switch to dark mode' : 'Switch to light mode'); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#f7f8fc' : '#0b0d12'; try { localStorage.setItem('selah-theme', t); } catch (e) {} };
+setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('feat').innerHTML = FEATURES.map(([k,h,p,t]) => '<div class="f"><div class="ic">'+icon(k)+'</div><h3>'+esc(h)+(t?'<span class="tag">'+esc(t)+'</span>':'')+'</h3><p>'+esc(p)+'</p></div>').join('');
+const tick = '<svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+document.getElementById('soon').innerHTML = SOON.map(s => '<li>'+tick+'<span>'+esc(s)+'</span></li>').join('');
+document.getElementById('faqs').innerHTML = FAQ.map(([q,a],i) => '<details'+(i?'':' open')+'><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>').join('');
+
+/* ---- sign-ups go to Supabase (see supabase-setup.sql) ---- */
+async function save(kind, rec) {
+  const row = Object.assign({ kind, source: location.hostname || 'preview', created_at: new Date().toISOString() }, rec);
+  if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) {
+    const r = await fetch(CONFIG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + CONFIG.table, {
+      method: 'POST',
+      headers: { apikey: CONFIG.supabaseAnonKey, Authorization: 'Bearer ' + CONFIG.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind, name: row.name, organization: row.organization, email: row.email, notify: !!row.notify, interest: row.interest || null, attendance: row.attendance || null, locations: row.locations || null, source: row.source })
+    });
+    if (!r.ok) throw new Error('save ' + r.status);
+    return;
+  }
+  console.warn('Selah sign-ups are not connected yet; set CONFIG.supabaseUrl and CONFIG.supabaseAnonKey.');
+}
+const remember = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const recall = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const okEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+
+function wire(formId, kind, after) {
+  const f = document.getElementById(formId), btn = f.querySelector('button'), err = f.querySelector('.err');
+  const pre = recall('selah-who');
+  if (pre) for (const k of ['name','organization','email']) if (f.elements[k] && !f.elements[k].value) f.elements[k].value = pre[k] || '';
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    err.textContent = '';
+    const rec = { name: f.elements.name.value.trim(), organization: f.elements.organization.value.trim(), email: f.elements.email.value.trim().toLowerCase() };
+    if (f.elements.notify) rec.notify = f.elements.notify.checked;
+    if (f.elements.interest) rec.interest = f.elements.interest.value;
+    if (f.elements.attendance) rec.attendance = f.elements.attendance.value;
+    if (f.elements.locations) rec.locations = f.elements.locations.value;
+    if (!rec.name) { err.textContent = 'Please add your name.'; f.elements.name.focus(); return; }
+    if (!rec.organization) { err.textContent = 'Please add your church or organization.'; f.elements.organization.focus(); return; }
+    if (!okEmail(rec.email)) { err.textContent = 'That email doesn\'t look right. Please check it.'; f.elements.email.focus(); return; }
+    if (f.elements.website.value) { after(rec); return; }   // spam bot filled the hidden field
+    btn.disabled = true; const label = btn.textContent; btn.textContent = 'One moment…';
+    try {
+      await save(kind, rec);
+      remember('selah-who', { name: rec.name, organization: rec.organization, email: rec.email });
+      remember('selah-' + kind, true);
+      after(rec);
+    } catch (e) {
+      console.error(e);
+      err.textContent = 'We couldn\'t save that just now. Please check your connection and try again.';
+    } finally { btn.disabled = false; btn.textContent = label; }
+  });
+}
+function showDownload(rec) {
+  const card = document.getElementById('get');
+  card.classList.add('ok');
+  if (rec && rec.name) document.getElementById('dl-hello').textContent = 'Thanks, ' + rec.name.split(/\s+/)[0] + '. Your download is ready';
+  document.getElementById('dl-link').href = DOWNLOAD;
+}
+function showNotified() { document.getElementById('notify-card').classList.add('ok'); }
+wire('dl', 'download', showDownload);
+wire('nt', 'reserve', showNotified);
+if (recall('selah-download')) showDownload(recall('selah-who'));
+if (recall('selah-reserve')) showNotified();
+}
+</script>
+</body>
+</html>
