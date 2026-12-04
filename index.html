@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{var t=localStorage.getItem('selah-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <meta name="theme-color" content="#0b0d12">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -77,6 +78,14 @@ input::placeholder{color:var(--ph)}
 .err{color:var(--err);font-size:14px;min-height:0;margin:0}
 .fine{font-size:13px;color:var(--muted);margin:0}
 .done{display:none}
+.veil{position:fixed;inset:0;z-index:20;background:rgba(5,7,12,.62);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.veil[hidden]{display:none}
+.vbox{width:min(420px,100%);display:grid;gap:12px}
+.vbox form{gap:10px}
+input.code{font:700 26px/1 Montserrat,sans-serif;letter-spacing:.35em;text-align:center;min-height:58px}
+.vlinks{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--link);font:600 14px Inter,sans-serif;cursor:pointer;min-height:44px}
+.linkbtn[disabled]{color:var(--muted);cursor:default}
 .card.ok form{display:none}
 .card.ok .done{display:grid;gap:14px}
 .tick{width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);display:grid;place-items:center}
@@ -172,24 +181,23 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
     </ul>
     <div class="card" id="get">
       <form id="dl" novalidate>
-        <h3>Get the download link</h3>
-        <p class="fine" style="margin-top:-2px">Tell us who you are and the link appears right here.</p>
+        <h3>Download Selah free</h3>
+        <p class="fine" style="margin-top:-2px">We'll email you a 6-digit code to confirm it's you. Your download starts as soon as you enter it.</p>
         <label for="dl-name">Your name<input id="dl-name" name="name" autocomplete="name" required maxlength="120" placeholder="Grace Adeyemi"></label>
         <label for="dl-org">Church or organization<input id="dl-org" name="organization" autocomplete="organization" required maxlength="160" placeholder="Grace Community Church"></label>
         <label for="dl-email">Email<input id="dl-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="media@yourchurch.org"></label>
         <label class="check" for="dl-notify"><input id="dl-notify" name="notify" type="checkbox" checked>Also keep me posted on the paid editions</label>
         <div class="hp" aria-hidden="true"><label for="dl-web">Website<input id="dl-web" name="website" tabindex="-1" autocomplete="off"></label></div>
         <p class="err" id="dl-err" role="alert"></p>
-        <button class="btn" type="submit" id="dl-btn">Show my download link</button>
+        <button class="btn" type="submit" id="dl-btn">Email me a code</button>
         <p class="fine">We use your details to send Selah news and nothing else.</p>
       </form>
       <div class="done" aria-live="polite">
         <div class="tick"><svg width="22" height="22" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <h3 id="dl-hello">You're all set</h3>
-        <a class="btn" id="dl-link" href="https://github.com/godwinsihu-lab/selah-releases/releases/latest/download/Selah-Setup-win-x64.exe">
-          <svg width="18" height="18" viewBox="0 0 16 16"><path d="M8 2v8m0 0l-3.5-3.5M8 10l3.5-3.5M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download Selah for Windows</a>
-        <p class="fine">Windows 10 or 11, 64-bit. If Windows says "Windows protected your PC", click <b>More info</b>, then <b>Run anyway</b>. Selah keeps itself up to date after that.</p>
-        <p class="fine">Link didn't start? <a href="https://github.com/godwinsihu-lab/selah-releases/releases/latest">Open the releases page</a>.</p>
+        <h3 id="dl-hello">Your download has started</h3>
+        <p class="fine">Look for <b>Selah-Setup-win-x64.exe</b> in your downloads. Windows 10 or 11, 64-bit. If Windows says "Windows protected your PC", click <b>More info</b>, then <b>Run anyway</b>. Selah keeps itself up to date after that.</p>
+        <button class="btn ghost" type="button" id="dl-again">Download didn't start? Try again</button>
+        <p class="err" id="dl-again-err" role="alert"></p>
       </div>
     </div>
   </div>
@@ -262,7 +270,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
   <div class="card" id="notify-card">
     <form id="nt" novalidate>
       <h3>Reserve your edition</h3>
-      <p class="fine" style="margin-top:-2px">Free to reserve. No card, no commitment.</p>
+      <p class="fine" style="margin-top:-2px">Free to reserve. No card, no commitment. We'll confirm your email with a 6-digit code.</p>
       <label for="nt-name">Your name<input id="nt-name" name="name" autocomplete="name" required maxlength="120"></label>
       <label for="nt-org">Church or organization<input id="nt-org" name="organization" autocomplete="organization" required maxlength="160"></label>
       <label for="nt-email">Email<input id="nt-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
@@ -275,11 +283,11 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
       <div class="row2">
         <label for="nt-size">Weekly attendance
           <select id="nt-size" name="attendance">
-            <option value="">Choose</option><option>Under 100</option><option>100 to 300</option><option>300 to 1,000</option><option>Over 1,000</option>
+            <option value="" disabled selected>Choose</option><option>Under 100</option><option>100 to 300</option><option>300 to 1,000</option><option>Over 1,000</option>
           </select></label>
         <label for="nt-sites">Locations
           <select id="nt-sites" name="locations">
-            <option value="">Choose</option><option>1</option><option>2 to 5</option><option>6 or more</option>
+            <option value="" disabled selected>Choose</option><option>1</option><option>2 to 5</option><option>6 or more</option>
           </select></label>
       </div>
       <div class="hp" aria-hidden="true"><label for="nt-web">Website<input id="nt-web" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -302,6 +310,20 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
   <div id="faqs"></div>
 </div></section>
 
+<div class="veil" id="verify" role="dialog" aria-modal="true" aria-labelledby="v-title" hidden>
+  <div class="card vbox">
+    <h3 id="v-title">Check your email</h3>
+    <p class="fine" id="v-sent">We sent a code.</p>
+    <form id="v-form" novalidate>
+      <label for="v-code">6-digit code<input id="v-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" class="code"></label>
+      <p class="err" id="v-err" role="alert"></p>
+      <button class="btn" type="submit" id="v-btn">Confirm</button>
+    </form>
+    <div class="vlinks"><button type="button" class="linkbtn" id="v-resend">Send a new code</button><button type="button" class="linkbtn" id="v-change">Use a different email</button></div>
+    <p class="fine">Can't find it? Check spam or promotions. It comes from selahpresenter@gmail.com.</p>
+  </div>
+</div>
+
 <footer><div class="wrap">
   <span class="brand" style="font-size:16px"><span class="mark" style="width:26px;height:26px;font-size:14px;border-radius:8px">S</span>Selah by Chuks Lab</span>
   <span>© 2026 Chuks Lab. Windows only for now.</span>
@@ -310,12 +332,11 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
 <script>
 {
 const CONFIG = {
-  // Paste your Supabase project URL and anon (public) key here to collect sign-ups on the public site.
   supabaseUrl: 'https://zhrnsueevqliufgxwucu.supabase.co',
-  supabaseAnonKey: 'sb_publishable_rYnfTKOTGnoof7-McTEhhg_jQJPj-S-',
-  table: 'selah_signups'
+  // Public "anon" key: it can only ask for an email code. Sign-ups are written by the selah-signup function after the code is confirmed.
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpocm5zdWVldnFsaXVmZ3h3dWN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzcyNDEsImV4cCI6MjExMTg1MzI0MX0.xAdVje1_1FzOJgEj8XLB7ZKCQWl5_7cWBu6aELklBuI'
 };
-const DOWNLOAD = 'https://github.com/godwinsihu-lab/selah-releases/releases/latest/download/Selah-Setup-win-x64.exe';
+const sb = window.supabase ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, { auth: { persistSession: true, storageKey: 'selah-auth' } }) : null;
 const I = {
   songs:'<path d="M6 13V4l8-1.5V11" /><circle cx="4.5" cy="13" r="1.8"/><circle cx="12.5" cy="11" r="1.8"/>',
   book:'<path d="M2.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 0-1.5-1.5h-4zM13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5h4z"/>',
@@ -365,63 +386,118 @@ const tick = '<svg width="14" height="14" viewBox="0 0 16 16"><path d="M3 8.5l3 
 document.getElementById('soon').innerHTML = SOON.map(s => '<li>'+tick+'<span>'+esc(s)+'</span></li>').join('');
 document.getElementById('faqs').innerHTML = FAQ.map(([q,a],i) => '<details'+(i?'':' open')+'><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>').join('');
 
-/* ---- sign-ups go to Supabase (see supabase-setup.sql) ---- */
-async function save(kind, rec) {
-  const row = Object.assign({ kind, source: location.hostname || 'preview', created_at: new Date().toISOString() }, rec);
-  if (CONFIG.supabaseUrl && CONFIG.supabaseAnonKey) {
-    const r = await fetch(CONFIG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + CONFIG.table, {
-      method: 'POST',
-      headers: Object.assign({ apikey: CONFIG.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, /^eyJ/.test(CONFIG.supabaseAnonKey) ? { Authorization: 'Bearer ' + CONFIG.supabaseAnonKey } : {}),
-      body: JSON.stringify({ kind, name: row.name, organization: row.organization, email: row.email, notify: !!row.notify, interest: row.interest || null, attendance: row.attendance || null, locations: row.locations || null, source: row.source })
-    });
-    if (!r.ok) throw new Error('save ' + r.status);
-    return;
-  }
-  console.warn('Selah sign-ups are not connected yet; set CONFIG.supabaseUrl and CONFIG.supabaseAnonKey.');
-}
+/* ---- sign-up flow: check email -> email a code -> confirm -> record + download ---- */
 const remember = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const recall = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-const okEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
-
-function wire(formId, kind, after) {
-  const f = document.getElementById(formId), btn = f.querySelector('button'), err = f.querySelector('.err');
+const okEmail = e => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e);
+const $ = id => document.getElementById(id);
+async function call(body) {
+  const { data, error } = await sb.functions.invoke('selah-signup', { body });
+  if (error) {
+    let msg = '';
+    try { msg = (await error.context.json()).error; } catch (e) {}
+    throw new Error(msg || 'We couldn\'t reach Selah just now. Please check your connection and try again.');
+  }
+  if (data && data.ok === false) throw new Error(data.error);
+  return data;
+}
+function startDownload(url) {
+  // Start the file without ever showing its address on the page.
+  const fr = document.createElement('iframe'); fr.style.display = 'none'; fr.src = url; document.body.appendChild(fr);
+  setTimeout(() => fr.remove(), 60000);
+}
+let pending = null, resendTimer = null;   // {kind, rec, done, btn}
+function openVerify(p) {
+  pending = p;
+  $('v-sent').textContent = 'We sent a code to ' + p.rec.email + '. Enter it below.';
+  $('v-code').value = ''; $('v-err').textContent = '';
+  $('verify').hidden = false; setTimeout(() => $('v-code').focus(), 50);
+  cooldown();
+}
+function closeVerify() { $('verify').hidden = true; pending = null; clearInterval(resendTimer); }
+function cooldown() {
+  let n = 60; const b = $('v-resend'); b.disabled = true; clearInterval(resendTimer);
+  const t = () => { b.textContent = n > 0 ? 'Send a new code (' + n + 's)' : 'Send a new code'; if (n-- <= 0) { b.disabled = false; clearInterval(resendTimer); } };
+  t(); resendTimer = setInterval(t, 1000);
+}
+async function sendCode(email) {
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  if (error) throw new Error(/rate|seconds|too many/i.test(error.message) ? 'Please wait a minute before asking for another code.' : 'We couldn\'t send the code just now. Please try again in a moment.');
+}
+async function finish(p) {
+  const out = await call(Object.assign({ action: 'complete', kind: p.kind }, p.rec));
+  remember('selah-who', { name: p.rec.name, organization: p.rec.organization });
+  p.done(p.rec, out);
+}
+function wire(formId, kind, done) {
+  const f = $(formId), btn = f.querySelector('button[type=submit]'), err = f.querySelector('.err');
   const pre = recall('selah-who');
-  if (pre) for (const k of ['name','organization','email']) if (f.elements[k] && !f.elements[k].value) f.elements[k].value = pre[k] || '';
+  if (pre) for (const k of ['name','organization']) if (f.elements[k] && !f.elements[k].value) f.elements[k].value = pre[k] || '';
   f.addEventListener('submit', async ev => {
     ev.preventDefault();
     err.textContent = '';
-    const rec = { name: f.elements.name.value.trim(), organization: f.elements.organization.value.trim(), email: f.elements.email.value.trim().toLowerCase() };
+    const v = k => f.elements[k] ? String(f.elements[k].value || '').trim() : '';
+    const rec = { name: v('name'), organization: v('organization'), email: v('email').toLowerCase() };
     if (f.elements.notify) rec.notify = f.elements.notify.checked;
-    if (f.elements.interest) rec.interest = f.elements.interest.value;
-    if (f.elements.attendance) rec.attendance = f.elements.attendance.value;
-    if (f.elements.locations) rec.locations = f.elements.locations.value;
-    if (!rec.name) { err.textContent = 'Please add your name.'; f.elements.name.focus(); return; }
-    if (!rec.organization) { err.textContent = 'Please add your church or organization.'; f.elements.organization.focus(); return; }
+    for (const k of ['interest','attendance','locations']) if (f.elements[k]) rec[k] = v(k);
+    const need = [['name','Please add your name.'],['organization','Please add your church or organization.'],['email','Please add your email.'],['interest','Please choose an edition.'],['attendance','Please choose your weekly attendance.'],['locations','Please choose how many locations you have.']];
+    for (const [k, m] of need) if (f.elements[k] && !rec[k]) { err.textContent = m; f.elements[k].focus(); return; }
+    if (rec.name.length < 2 || !/[a-z]/i.test(rec.name)) { err.textContent = 'Please add your full name.'; f.elements.name.focus(); return; }
     if (!okEmail(rec.email)) { err.textContent = 'That email doesn\'t look right. Please check it.'; f.elements.email.focus(); return; }
-    if (f.elements.website.value) { after(rec); return; }   // spam bot filled the hidden field
+    if (f.elements.website.value) return;   // a bot filled the hidden field
+    if (!sb) { err.textContent = 'This page didn\'t load fully. Please refresh and try again.'; return; }
     btn.disabled = true; const label = btn.textContent; btn.textContent = 'One moment…';
+    const p = { kind, rec, done };
     try {
-      await save(kind, rec);
-      remember('selah-who', { name: rec.name, organization: rec.organization, email: rec.email });
-      remember('selah-' + kind, true);
-      after(rec);
-    } catch (e) {
-      console.error(e);
-      err.textContent = 'We couldn\'t save that just now. Please check your connection and try again.';
-    } finally { btn.disabled = false; btn.textContent = label; }
+      const { data } = await sb.auth.getSession();
+      const s0 = data && data.session;
+      if (s0 && s0.user && (s0.user.email || '').toLowerCase() === rec.email) { await finish(p); return; }   // already confirmed in this browser
+      if (s0) await sb.auth.signOut();
+      await call({ action: 'check', email: rec.email });
+      await sendCode(rec.email);
+      openVerify(p);
+    } catch (e) { err.textContent = e.message; }
+    finally { btn.disabled = false; btn.textContent = label; }
   });
 }
-function showDownload(rec) {
-  const card = document.getElementById('get');
-  card.classList.add('ok');
-  if (rec && rec.name) document.getElementById('dl-hello').textContent = 'Thanks, ' + rec.name.split(/\s+/)[0] + '. Your download is ready';
-  document.getElementById('dl-link').href = DOWNLOAD;
+$('v-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (!pending) return;
+  const code = $('v-code').value.replace(/\D/g, ''), b = $('v-btn');
+  if (code.length < 6) { $('v-err').textContent = 'Enter the 6-digit code from the email.'; return; }
+  b.disabled = true; const label = b.textContent; b.textContent = 'Checking…'; $('v-err').textContent = '';
+  try {
+    const { error } = await sb.auth.verifyOtp({ email: pending.rec.email, token: code, type: 'email' });
+    if (error) throw new Error('That code isn\'t right or has expired. Check it, or send a new one below.');
+    const p = pending; closeVerify(); await finish(p);
+  } catch (e) { $('v-err').textContent = e.message; }
+  finally { b.disabled = false; b.textContent = label; }
+});
+$('v-code').addEventListener('input', () => { if ($('v-code').value.replace(/\D/g, '').length === 6) $('v-form').requestSubmit(); });
+$('v-resend').addEventListener('click', async () => {
+  if (!pending) return;
+  try { await sendCode(pending.rec.email); $('v-err').textContent = ''; $('v-sent').textContent = 'New code sent to ' + pending.rec.email + '.'; cooldown(); }
+  catch (e) { $('v-err').textContent = e.message; }
+});
+$('v-change').addEventListener('click', () => { const p = pending; closeVerify(); const f = $(p && p.kind === 'reserve' ? 'nt' : 'dl'); f.elements.email.focus(); f.elements.email.select(); });
+$('verify').addEventListener('click', e => { if (e.target === $('verify')) closeVerify(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('verify').hidden) closeVerify(); });
+
+let lastDownloadRec = null;
+function showDownload(rec, out) {
+  lastDownloadRec = rec;
+  $('get').classList.add('ok');
+  $('dl-hello').textContent = 'Thanks, ' + rec.name.split(/\s+/)[0] + '. Your download has started';
+  if (out && out.download) startDownload(out.download);
 }
-function showNotified() { document.getElementById('notify-card').classList.add('ok'); }
+$('dl-again').addEventListener('click', async () => {
+  $('dl-again-err').textContent = '';
+  try { const out = await call(Object.assign({ action: 'complete', kind: 'download' }, lastDownloadRec)); if (out.download) startDownload(out.download); }
+  catch (e) { $('dl-again-err').textContent = e.message; }
+});
+function showNotified() { $('notify-card').classList.add('ok'); }
 wire('dl', 'download', showDownload);
 wire('nt', 'reserve', showNotified);
-if (recall('selah-download')) showDownload(recall('selah-who'));
-if (recall('selah-reserve')) showNotified();
 }
 </script>
 </body>
