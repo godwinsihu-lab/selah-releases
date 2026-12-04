@@ -182,7 +182,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
     <div class="card" id="get">
       <form id="dl" novalidate>
         <h3>Download Selah free</h3>
-        <p class="fine" style="margin-top:-2px">We'll email you a 6-digit code to confirm it's you. Your download starts as soon as you enter it.</p>
+        <p class="fine" style="margin-top:-2px">We'll email you a short code to confirm it's you. Your download starts as soon as you enter it.</p>
         <label for="dl-name">Your name<input id="dl-name" name="name" autocomplete="name" required maxlength="120" placeholder="Grace Adeyemi"></label>
         <label for="dl-org">Church or organization<input id="dl-org" name="organization" autocomplete="organization" required maxlength="160" placeholder="Grace Community Church"></label>
         <label for="dl-email">Email<input id="dl-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="media@yourchurch.org"></label>
@@ -270,7 +270,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
   <div class="card" id="notify-card">
     <form id="nt" novalidate>
       <h3>Reserve your edition</h3>
-      <p class="fine" style="margin-top:-2px">Free to reserve. No card, no commitment. We'll confirm your email with a 6-digit code.</p>
+      <p class="fine" style="margin-top:-2px">Free to reserve. No card, no commitment. We'll confirm your email with a short code.</p>
       <label for="nt-name">Your name<input id="nt-name" name="name" autocomplete="name" required maxlength="120"></label>
       <label for="nt-org">Church or organization<input id="nt-org" name="organization" autocomplete="organization" required maxlength="160"></label>
       <label for="nt-email">Email<input id="nt-email" name="email" type="email" autocomplete="email" required maxlength="200"></label>
@@ -315,7 +315,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap;
     <h3 id="v-title">Check your email</h3>
     <p class="fine" id="v-sent">We sent a code.</p>
     <form id="v-form" novalidate>
-      <label for="v-code">6-digit code<input id="v-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" class="code"></label>
+      <label for="v-code">Code from the email<input id="v-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678" class="code"></label>
       <p class="err" id="v-err" role="alert"></p>
       <button class="btn" type="submit" id="v-btn">Confirm</button>
     </form>
@@ -336,6 +336,7 @@ const CONFIG = {
   // Public "anon" key: it can only ask for an email code. Sign-ups are written by the selah-signup function after the code is confirmed.
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpocm5zdWVldnFsaXVmZ3h3dWN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNzcyNDEsImV4cCI6MjExMTg1MzI0MX0.xAdVje1_1FzOJgEj8XLB7ZKCQWl5_7cWBu6aELklBuI'
 };
+const CODE_LEN = 8;   // must match Supabase > Authentication > Email > Email OTP length
 const sb = window.supabase ? window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, { auth: { persistSession: true, storageKey: 'selah-auth' } }) : null;
 const I = {
   songs:'<path d="M6 13V4l8-1.5V11" /><circle cx="4.5" cy="13" r="1.8"/><circle cx="12.5" cy="11" r="1.8"/>',
@@ -464,7 +465,7 @@ $('v-form').addEventListener('submit', async ev => {
   ev.preventDefault();
   if (!pending) return;
   const code = $('v-code').value.replace(/\D/g, ''), b = $('v-btn');
-  if (code.length < 6) { $('v-err').textContent = 'Enter the 6-digit code from the email.'; return; }
+  if (code.length < CODE_LEN) { $('v-err').textContent = 'Enter all ' + CODE_LEN + ' digits from the email.'; return; }
   b.disabled = true; const label = b.textContent; b.textContent = 'Checking…'; $('v-err').textContent = '';
   try {
     const { error } = await sb.auth.verifyOtp({ email: pending.rec.email, token: code, type: 'email' });
@@ -473,7 +474,7 @@ $('v-form').addEventListener('submit', async ev => {
   } catch (e) { $('v-err').textContent = e.message; }
   finally { b.disabled = false; b.textContent = label; }
 });
-$('v-code').addEventListener('input', () => { if ($('v-code').value.replace(/\D/g, '').length === 6) $('v-form').requestSubmit(); });
+$('v-code').addEventListener('input', () => { if ($('v-code').value.replace(/\D/g, '').length === CODE_LEN) $('v-form').requestSubmit(); });
 $('v-resend').addEventListener('click', async () => {
   if (!pending) return;
   try { await sendCode(pending.rec.email); $('v-err').textContent = ''; $('v-sent').textContent = 'New code sent to ' + pending.rec.email + '.'; cooldown(); }
